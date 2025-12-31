@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bonne Année 🎆</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      color: white;
+      text-align: center;
+
+    }
+    header {
+      padding: 40px;
+      font-size: 2.5em;
+      font-weight: bold;
+      color: #FFD700;
+      text-shadow: 2px 2px 5px black;
+      position: relative;
+      z-index: 2;
+    }
+    .upload-box {
+      margin: 20px;
+      padding: 20px;
+      border: 2px dashed #FFD700;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.1);
+      position: relative;
+      z-index: 2;
+    }
+    input[type="file"], input[type="text"] {
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 5px;
+      border: none;
+    }
+    canvas {
+      margin-top: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(255,255,255,0.5);
+      max-width: 95vw;
+      max-height: 70vh;
+      position: relative;
+      z-index: 2;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #FFD700;
+      border: none;
+      border-radius: 5px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #FFA500;
+    }
+    /* Canvas feux d'artifice */
+    #fireworks {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+    }
+    /* Confettis */
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background-color: red;
+      animation: fall 4s linear infinite;
+      z-index: 3;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>✨ Meilleurs Vœux pour la Nouvelle Année ✨</header>
+  
+  <div class="upload-box">
+    <p>Entre ton nom et insère ta photo 🎉</p>
+    <input type="text" id="username" placeholder="Ton nom">
+    <br><br>
+    <input type="file" id="upload" accept="image/*">
+    <button onclick="generateCard()">Générer mon message</button>
+  </div>
+  
+  <canvas id="canvas"></canvas>
+  <canvas id="fireworks"></canvas>
+  
+  <script>
+    function generateCard() {
+      const fileInput = document.getElementById('upload');
+      const userName = document.getElementById('username').value.trim();
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d');
+      
+      const messages = [
+        `Bonne Année 2026, ${userName} 🎆`,
+        `Que 2026 t’apporte bonheur et succès, ${userName} ✨`,
+        `Santé, joie et prospérité pour toi, ${userName} 🎉`,
+        `Que tes rêves se réalisent en 2026, ${userName} 🌟`,
+        `Un nouvel an magique pour toi, ${userName} 🥂`
+      ];
+      const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+      
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            // Adapter à l'écran
+            const maxWidth = window.innerWidth * 0.9;
+            const maxHeight = window.innerHeight * 0.7;
+            let width = img.width;
+            let height = img.height;
+            const ratio = Math.min(maxWidth / width, maxHeight / height);
+            width *= ratio;
+            height *= ratio;
+            
+            canvas.width = width;
+            canvas.height = height;
+            ctx.drawImage(img, 0, 0, width, height);
+            
+            ctx.fillStyle = "rgba(0,0,0,0.5)";
+            ctx.fillRect(0, canvas.height - 120, canvas.width, 120);
+            
+            ctx.fillStyle = "#FFD700";
+            ctx.font = "bold 40px Poppins";
+            ctx.textAlign = "center";
+            ctx.fillText(randomMessage, canvas.width / 2, canvas.height - 60);
+            
+            launchConfetti();
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        alert("Merci d’insérer une photo !");
+      }
+    }
+
+    // Confettis
+    function launchConfetti() {
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement("div");
+        confetti.className = "confetti";
+        confetti.style.left = Math.random() * window.innerWidth + "px";
+        confetti.style.backgroundColor = randomColor();
+        confetti.style.animationDuration = (Math.random() * 3 + 2) + "s";
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 5000);
+      }
+    }
+    function randomColor() {
+      const colors = ["#FFD700", "#FF4500", "#00FF7F", "#1E90FF", "#FF69B4"];
+      return colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    // Feux d'artifice
+    const fwCanvas = document.getElementById("fireworks");
+    const fwCtx = fwCanvas.getContext("2d");
+    fwCanvas.width = window.innerWidth;
+    fwCanvas.height = window.innerHeight;
+
+    class Firework {
+      constructor(x, y, colors) {
+        this.x = x;
+        this.y = y;
+        this.particles = [];
+        for (let i = 0; i < 100; i++) {
+          this.particles.push({
+            x: x,
+            y: y,
+            angle: Math.random() * 2 * Math.PI,
+            speed: Math.random() * 5 + 2,
+            radius: Math.random() * 2 + 1,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 100
+          });
+        }
+      }
+      update() {
+        this.particles.forEach(p => {
+          p.x += Math.cos(p.angle) * p.speed;
+          p.y += Math.sin(p.angle) * p.speed;
+          p.life--;
+        });
+      }
+      draw(ctx) {
+        this.particles.forEach(p => {
+          if (p.life > 0) {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, 2 * Math.PI);
+            ctx.fillStyle = p.color;
+            ctx.fill();
+          }
+        });
+      }
+    }
+
+    let fireworks = [];
+    function animateFireworks() {
+      fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+      fireworks.forEach((fw, i) => {
+        fw.update();
+        fw.draw(fwCtx);
+        if (fw.particles.every(p => p.life <= 0)) {
+          fireworks.splice(i, 1);
+        }
+      });
+      requestAnimationFrame(animateFireworks);
+    }
+    animateFireworks();
+
+    setInterval(() => {
+      const colors = ["#FFD700", "#FF4500", "#00FF7F", "#1E90FF", "#FF69B4"];
+      fireworks.push(new Firework(Math.random() * fwCanvas.width, Math.random() * fwCanvas.height / 2, colors));
+    }, 1500);
+  </script>
+</body>
+</html>
